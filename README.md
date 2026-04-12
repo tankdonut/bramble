@@ -1,6 +1,8 @@
 # Bramble
 
-Raspberry Pi 5 home server — Home Assistant, Zigbee, MQTT, and a Telegram-integrated AI agent, all managed via Docker Compose and accessible anywhere through Tailscale.
+Raspberry Pi 5 home server — Home Assistant, Zigbee, MQTT, and a
+Telegram-integrated AI agent, all managed via Docker Compose and accessible
+anywhere through Tailscale.
 
 ## Services
 
@@ -54,7 +56,7 @@ Copy `.env.example` to `.env` and fill in:
 
 After setup, services are available over HTTPS via Tailscale Serve:
 
-```
+```text
 https://bramble.<tailnet>.ts.net/ha         → Home Assistant
 https://bramble.<tailnet>.ts.net/portainer   → Portainer
 https://bramble.<tailnet>.ts.net/zigbee      → Zigbee2MQTT
@@ -71,7 +73,7 @@ Stops Home Assistant, tars config directories, and rotates the last 10 backups.
 
 ## Architecture
 
-```
+```text
 Zigbee devices ──USB──▶ Zigbee2MQTT ──MQTT──▶ Mosquitto ◀──HA──▶ Automations
                                                       │
                                                  AI Agent ──▶ Telegram
@@ -79,12 +81,13 @@ Zigbee devices ──USB──▶ Zigbee2MQTT ──MQTT──▶ Mosquitto ◀�
 
 - Home Assistant runs on the host network for mDNS/discovery
 - AI agent is a Python container that polls the HA REST API on a 5-minute schedule
-- Watchtower checks for image updates nightly at 04:00 with a 7-day cooldown (supply-chain defense — only updates images that have been on the registry for at least 7 days)
+- Watchtower checks for image updates nightly at 04:00 with a 7-day cooldown
+  (supply-chain defense — only updates images on the registry for 7+ days)
 - All containers use `json-file` logging with 10MB/3-file limits to protect SSD
 
 ## Project Structure
 
-```
+```text
 bramble/
 ├── docker-compose.yml        # Service definitions
 ├── .env.example              # Configuration template

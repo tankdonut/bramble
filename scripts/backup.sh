@@ -27,7 +27,11 @@ tar czf "$BACKUP_FILE" \
 docker compose start homeassistant
 
 # Rotate old backups
-ls -t "${BACKUP_DIR}"/bramble_*.tar.gz | tail -n +"$((KEEP_COUNT + 1))" | xargs -r rm
+find "${BACKUP_DIR}" -name 'bramble_*.tar.gz' -printf '%T@ %p\0' \
+    | sort -zrn \
+    | tail -z -n +"$((KEEP_COUNT + 1))" \
+    | cut -z -d' ' -f2- \
+    | xargs -0 -r rm
 
 SIZE=$(du -h "$BACKUP_FILE" | cut -f1)
 echo "[bramble] Backup complete: ${BACKUP_FILE} (${SIZE})"
