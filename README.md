@@ -22,6 +22,19 @@ anywhere through Tailscale.
 - **NVMe SSD** via M.2 HAT+ (mandatory — SD cards won't survive 24/7 writes)
 - **Zigbee dongle** (e.g., Sonoff Zigbee 3.0 USB dongle Plus)
 
+## Operating System
+
+**Raspberry Pi OS Lite (64-bit)** — based on Debian 13 (Trixie), kernel 6.12.
+
+- Release date: 4 Dec 2025
+- Headless — no desktop environment needed for a server
+- Flash with [Raspberry Pi Imager](https://www.raspberrypi.com/software/)
+  or hold **Shift** at boot on Pi 5 to use the built-in network
+  installer
+
+Download:
+<https://www.raspberrypi.com/software/operating-systems/>
+
 ## Quick Start
 
 ```bash
