@@ -8,13 +8,13 @@ anywhere through Tailscale.
 
 | Service | Port | Purpose |
 |---|---|---|
-| Home Assistant | 8123 | Smart home automation |
-| Mosquitto | 1883 / 9001 | MQTT broker |
-| Zigbee2MQTT | 8080 | Zigbee device bridge |
-| AI Agent | — | Polls HA, sends Telegram alerts |
-| Portainer | 9443 | Container management UI |
-| Watchtower | — | Auto-updates (7-day cooldown) |
-| Glances | 61208 | System monitoring |
+| [Home Assistant](docs/home-assistant.md) | 8123 | Smart home automation |
+| [Mosquitto](docs/mosquitto.md) | 1883 / 9001 | MQTT broker |
+| [Zigbee2MQTT](docs/zigbee2mqtt.md) | 8080 | Zigbee device bridge |
+| [AI Agent](docs/ai-agent.md) | — | Polls HA, sends Telegram alerts |
+| [Portainer](docs/portainer.md) | 9443 | Container management UI |
+| [Watchtower](docs/watchtower.md) | — | Auto-updates (7-day cooldown) |
+| [Glances](docs/glances.md) | 61208 | System monitoring |
 
 ## Hardware
 
