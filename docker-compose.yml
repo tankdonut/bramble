@@ -1,0 +1,147 @@
+version: "3.9"
+
+services:
+  # ─── Home Assistant ────────────────────────────────────────────
+  homeassistant:
+    container_name: bramble-ha
+    image: ghcr.io/home-assistant/home-assistant:stable
+    restart: unless-stopped
+    network_mode: host
+    privileged: true
+    environment:
+      TZ: ${TZ:-UTC}
+    volumes:
+      - ./homeassistant:/config
+      - /run/dbus:/run/dbus:ro
+    depends_on:
+      mosquitto:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ─── MQTT Broker ──────────────────────────────────────────────
+  mosquitto:
+    container_name: bramble-mosquitto
+    image: docker.io/library/eclipse-mosquitto:2
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./mosquitto/config:/mosquitto/config
+      - ./mosquitto/data:/mosquitto/data
+      - ./mosquitto/log:/mosquitto/log
+    healthcheck:
+      test: ["CMD", "mosquitto_pub", "-h", "localhost", "-t", "healthcheck", "-m", "ok"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ─── Zigbee2MQTT ──────────────────────────────────────────────
+  zigbee2mqtt:
+    container_name: bramble-zigbee2mqtt
+    image: docker.io/koenkk/zigbee2mqtt
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      TZ: ${TZ:-UTC}
+    volumes:
+      - ./zigbee2mqtt/data:/app/data
+      - /run/udev:/run/udev:ro
+    devices:
+      - ${ZIGBEE_DEVICE:-/dev/ttyUSB0}:/dev/ttyACM0
+    depends_on:
+      mosquitto:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ─── AI Agent ─────────────────────────────────────────────────
+  ai-agent:
+    container_name: bramble-ai-agent
+    build:
+      context: ./ai-agent
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      HA_URL: ${HA_URL:-http://homeassistant:8123}
+      HA_TOKEN: ${HA_TOKEN:?Set HA_TOKEN in .env}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:?Set TELEGRAM_BOT_TOKEN in .env}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:?Set TELEGRAM_CHAT_ID in .env}
+      TZ: ${TZ:-UTC}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    depends_on:
+      - homeassistant
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ─── Portainer (container management UI) ──────────────────────
+  portainer:
+    container_name: bramble-portainer
+    image: docker.io/portainer/portainer-ce:latest
+    restart: unless-stopped
+    ports:
+      - "9443:9443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ─── Watchtower (auto-updates) ────────────────────────────────
+  watchtower:
+    container_name: bramble-watchtower
+    image: docker.io/nickfedor/watchtower:latest
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-UTC}
+      WATCHTOWER_SCHEDULE: "0 0 4 * * *"
+      WATCHTOWER_CLEANUP: true
+      WATCHTOWER_COOLDOWN_DELAY: 7d
+      WATCHTOWER_NOTIFICATIONS: email
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ─── Glances (system monitoring) ──────────────────────────────
+  glances:
+    container_name: bramble-glances
+    image: docker.io/nicolargo/glances:latest
+    restart: unless-stopped
+    network_mode: host
+    pid: host
+    environment:
+      GLANCES_OPT: "-w"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /:/rootfs:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  portainer_data:

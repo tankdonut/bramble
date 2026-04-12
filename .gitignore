@@ -1,0 +1,35 @@
+# Secrets
+.env
+*.key
+*.pem
+
+# Home Assistant state (large, runtime)
+homeassistant/*.db
+homeassistant/*.log
+homeassistant/deps/
+homeassistant/tts/
+homeassistant/www/
+
+# Mosquitto runtime data
+mosquitto/data/
+mosquitto/log/
+
+# Zigbee2MQTT runtime data
+zigbee2mqtt/data/state.json
+zigbee2mqtt/data/database.db
+
+# Backups
+data/backups/*.tar
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+docker-compose.override.yml

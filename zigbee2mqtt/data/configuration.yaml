@@ -1,0 +1,21 @@
+# Zigbee2MQTT configuration for Bramble
+# Docs: https://www.zigbee2mqtt.io/guide/configuration/
+
+mqtt:
+  base_topic: zigbee2mqtt
+  server: mqtt://mosquitto:1883
+
+serial:
+  port: /dev/ttyACM0
+
+advanced:
+  network_key: GENERATE
+  log_level: info
+  log_output:
+    - console
+
+frontend:
+  port: 8080
+  host: 0.0.0.0
+
+homeassistant: true
